@@ -1120,6 +1120,49 @@ addEventListener("pointerdown",e=>{
   const farben=["#f2c230","#ff6b52","#4a86d6","#5fbf7a","#f2c230","#ff6b52","#4a86d6"];
   let grussZeit;
 
+  /* Glöggli: jedes Lämpli het sy eigene Ton */
+  const toene=[523.25,587.33,659.25,783.99,880,1046.5,1318.5];
+  let ac,melodie;
+
+  function glocke(freq,wann,staerke,ziel){
+    const t=ac.currentTime+wann;
+    for(const [mal,teil,dauer] of [[1,1,1.5],[2.76,.35,.7],[5.4,.16,.35]]){
+      const o=ac.createOscillator(),v=ac.createGain();
+      o.frequency.value=freq*mal;
+      v.gain.setValueAtTime(0,t);
+      v.gain.linearRampToValueAtTime(staerke*teil,t+.006);
+      v.gain.exponentialRampToValueAtTime(.0001,t+dauer);
+      o.connect(v);v.connect(ziel||ac.destination);
+      o.start(t);o.stop(t+dauer+.05);
+    }
+  }
+
+  function klingeln(i,an){
+    try{
+      /* ambient: blibt still, wenn s Handy uf lutlos isch, und stoppt kei Musig */
+      if(navigator.audioSession) navigator.audioSession.type="ambient";
+      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state!=="running") ac.resume();
+      glocke(an?toene[i]:toene[i]/2,0,an?.3:.14);
+    }catch{}
+  }
+
+  /* Jingle Bells (1857), wenn alli Lämpli brenne */
+  function jingle(an){
+    if(!ac) return;
+    try{
+      if(melodie){melodie.gain.value=0;melodie=null}
+      if(!an) return;
+      melodie=ac.createGain();melodie.connect(ac.destination);
+      const E=1318.5,G=1568,C=1046.5,D=1174.7;
+      let t=.7;
+      for(const [f,l] of [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,3]]){
+        glocke(f,t,.24,melodie);
+        t+=l*.27;
+      }
+    }catch{}
+  }
+
   const gruss=t=>{
     $("gruss").textContent=t;
     $("gruss").classList.add("da");
@@ -1130,6 +1173,7 @@ addEventListener("pointerdown",e=>{
   function weihnacht(an){
     document.body.classList.toggle("xmas",an);
     FX.schneit=an;
+    jingle(an);
     if(!an){$("gruss").classList.remove("da");return}
     gruss("Frohi Wiehnachte, Rovers!");
     if(RUHIG) return;
@@ -1151,6 +1195,7 @@ addEventListener("pointerdown",e=>{
       const war=document.body.classList.contains("xmas");
       const an=b.getAttribute("aria-pressed")!=="true";
       b.setAttribute("aria-pressed",an);
+      klingeln(i,an);
       if(an){
         const q=b.getBoundingClientRect();
         FX.funken(q.left+23,q.top+30,8,[f,"#fff"]);
