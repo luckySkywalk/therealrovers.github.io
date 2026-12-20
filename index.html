@@ -745,9 +745,15 @@ function tick(){
   const spruch=button.querySelector('[data-spruch="1"]');
 
   if(spruch){
+    /* Kalendertage bis zum Termin (0 = heute, 1 = morgen) */
+    const tage=Math.round(
+      (parseDate(nextEvent.datum)-new Date().setHours(0,0,0,0))/86400000
+    );
+
     spruch.textContent=
+      tage===0 && (!running || !nextEvent.zeit) ? "Hüt isch es sowiit!" :
       running ? "Isch im Gang – gnüss es!" :
-      d===0 ? "Hüt isch es soweit!" :
+      tage===1 ? "Morn isch es sowiit!" :
       d<=7 ? "Rucksack scho packt?" :
       "Gnueg Ziit zum Freue.";
   }
