@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
@@ -6,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1730">
 <title>THE REAL ROVERS</title>
+<meta name="claude:search" content="Terminseite der Real Rovers mit Countdown, Nachthimmel und Lagerfeuer. Lichterkette zum Antippen, Zufallsrad für Ämtli und ein Minispiel, in dem man eine Cervelat am Stecken über dem Feuer brät und im richtigen Moment dreht.">
 
 <style>
 :root{
@@ -72,13 +72,13 @@ button{font:inherit}
 
 .mond{
   position:absolute;
-  top:5%;
-  right:9%;
-  width:44px;
-  height:44px;
+  top:calc(80px + env(safe-area-inset-top));
+  right:max(6%,50% - 290px);
+  width:32px;
+  height:32px;
   border-radius:50%;
   background:#f6edc8;
-  box-shadow:inset -9px -4px 0 0 #d9cc99;
+  box-shadow:inset -7px -3px 0 0 #d9cc99;
   opacity:.92;
 }
 
@@ -144,13 +144,63 @@ h1{
 
 h1 span{color:var(--gelb)}
 
-.schnur{
-  height:10px;
-  margin:12px auto 0;
-  max-width:280px;
-  background:radial-gradient(circle at 5px 5px,var(--khaki) 3px,transparent 3.5px) 0 0/20px 10px repeat-x;
-  opacity:.85;
+/* Titel ist der Knopf zum Wurst-Spiel */
+h1 button{
+  all:unset;
+  cursor:pointer;
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:var(--r);
+  -webkit-tap-highlight-color:transparent;
 }
+h1 button:focus-visible{outline:3px solid var(--gelb)}
+h1 i{font-style:normal;display:inline-block}
+h1 button:hover i,h1 button:active i{animation:huepf .5s ease both;animation-delay:calc(var(--n)*25ms)}
+@keyframes huepf{40%{transform:translateY(-9px) rotate(-5deg)}}
+
+.hunger{color:var(--leise);font-size:.88rem;margin-top:2px}
+
+/* Lichterkette: sieben Lämpli zum Antippen */
+.kette{
+  position:relative;
+  display:flex;
+  justify-content:space-between;
+  width:min(100%,350px);
+  height:74px;
+  margin:10px auto 0;
+}
+.kette svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lampe{
+  all:unset;
+  position:relative;
+  width:46px;
+  height:52px;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.lampe::before{
+  content:"";
+  position:absolute;
+  left:18px;top:10px;
+  width:10px;height:8px;
+  border-radius:2px;
+  background:#3d5c46;
+}
+.lampe::after{
+  content:"";
+  position:absolute;
+  left:14px;top:17px;
+  width:18px;height:24px;
+  border-radius:46% 46% 50% 50%/36% 36% 64% 64%;
+  background:color-mix(in srgb,var(--f) 34%,#14233f);
+  border:1px solid color-mix(in srgb,var(--f) 60%,#14233f);
+  transition:background .2s,box-shadow .2s;
+}
+.lampe[aria-pressed=true]::after{
+  background:radial-gradient(circle at 42% 38%,#fff 0,color-mix(in srgb,var(--f) 60%,#fff) 25%,var(--f) 65%);
+  box-shadow:0 0 18px 5px color-mix(in srgb,var(--f) 60%,transparent);
+}
+.lampe:focus-visible{outline:2px solid var(--gelb);border-radius:8px}
 
 /* Termine */
 ul{
@@ -202,6 +252,8 @@ li:nth-child(even) .zettel{transform:rotate(.5deg)}
   border:2px solid #07101f;
   box-shadow:0 2px 0 rgba(0,0,0,.4);
 }
+
+.emoji,.info,.titel,.meta,.datum,.spruch,.countdown>span{display:block}
 
 .emoji{
   font-size:2rem;
@@ -260,7 +312,7 @@ li:nth-child(even) .zettel{transform:rotate(.5deg)}
   border-color:var(--gelb);
 }
 
-.next .kopf{
+.kopf{flex:1;
   display:flex;
   gap:14px;
   align-items:center;
@@ -280,6 +332,13 @@ li:nth-child(even) .zettel{transform:rotate(.5deg)}
   transform:rotate(2deg);
 }
 
+/* Zettel schwingt am Nagel, wenn man ihn antippt */
+.zettel{transform-origin:50% 0}
+.zettel.schwingt{animation:schwing .7s ease}
+@keyframes schwing{20%{rotate:2.6deg}45%{rotate:-1.9deg}70%{rotate:1deg}}
+.zettel:hover .emoji{animation:wackel .5s ease}
+@keyframes wackel{30%{transform:rotate(-14deg) scale(1.15)}65%{transform:rotate(11deg) scale(1.1)}}
+
 /* Countdown */
 .countdown{
   display:grid;
@@ -287,7 +346,7 @@ li:nth-child(even) .zettel{transform:rotate(.5deg)}
   gap:8px;
 }
 
-.countdown div{
+.countdown>span{
   background:#0b1730;
   border:1px solid var(--linie);
   border-radius:var(--r);
@@ -344,6 +403,23 @@ li:nth-child(even) .zettel{transform:rotate(.5deg)}
 .rover span:nth-child(3n+1){border-color:var(--khaki)}
 .rover span:nth-child(3n+2){border-color:var(--blau)}
 
+/* Ämtli-Los */
+.rover span{transition:background .12s,color .12s,transform .12s}
+.rover span.dra{background:var(--gelb);border-color:var(--gelb);color:#10203c;transform:scale(1.1)}
+.los{text-align:center;margin-top:18px}
+.los button{
+  background:transparent;
+  color:var(--text);
+  font-weight:700;
+  border:2px solid var(--khaki);
+  border-radius:var(--r);
+  padding:11px 20px;
+  min-height:44px;
+  cursor:pointer;
+}
+.los button:hover,.los button:focus-visible{background:var(--khaki);color:#10203c;outline:none}
+.los p{min-height:1.5em;margin-top:10px;font-size:1.05rem;font-weight:700;color:var(--gelb)}
+
 footer{
   text-align:center;
   color:var(--leise);
@@ -389,7 +465,111 @@ dialog button{
   border-radius:var(--r);
 }
 
+/* Wiehnachte */
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.lichtli{
+  position:absolute;left:0;right:0;bottom:0;height:105px;
+  background-size:130px 105px;
+  opacity:0;
+  transition:opacity 1s;
+  background-image:
+    radial-gradient(circle at 35px 9px,#ffe27a 3.5px,#ffe27a44 4px,transparent 8px),
+    radial-gradient(circle at 30px 40px,#f2c230 2px,transparent 3px),
+    radial-gradient(circle at 43px 58px,#ff6b52 2px,transparent 3px),
+    radial-gradient(circle at 26px 70px,#6cb0ff 2px,transparent 3px),
+    radial-gradient(circle at 45px 84px,#f2c230 2px,transparent 3px),
+    radial-gradient(circle at 22px 95px,#ff6b52 2px,transparent 3px),
+    radial-gradient(circle at 100px 31px,#ffe27a 3px,#ffe27a44 3.5px,transparent 7px),
+    radial-gradient(circle at 97px 54px,#ff6b52 2px,transparent 3px),
+    radial-gradient(circle at 107px 70px,#6cb0ff 2px,transparent 3px),
+    radial-gradient(circle at 92px 80px,#f2c230 2px,transparent 3px),
+    radial-gradient(circle at 109px 94px,#ff6b52 2px,transparent 3px);
+}
+.xmas .lichtli{opacity:1;animation:funkeln 1.1s ease-in-out infinite alternate}
+.gruss{
+  position:fixed;
+  z-index:3;
+  left:50%;
+  bottom:calc(26px + env(safe-area-inset-bottom));
+  translate:-50% 0;
+  width:max-content;
+  max-width:90vw;
+  background:#b3261e;
+  color:#fff;
+  font-weight:700;
+  text-align:center;
+  padding:12px 20px;
+  border-radius:var(--r);
+  opacity:0;
+  transform:translateY(30px);
+  transition:opacity .4s,transform .4s;
+  pointer-events:none;
+}
+.gruss.da{opacity:1;transform:none}
+
+/* Wurst-Spiel */
+#spiel{
+  width:100vw;height:100vh;height:100dvh;
+  max-width:none;max-height:none;
+  margin:0;padding:0;border:0;border-radius:0;
+  background:#07101f;
+  overflow:hidden;
+}
+#spiel canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  display:block;cursor:pointer;outline:none;
+  touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+#spiel .oben{
+  position:absolute;
+  left:16px;right:16px;
+  top:calc(14px + env(safe-area-inset-top));
+  display:flex;gap:8px;align-items:flex-start;
+  pointer-events:none;
+}
+#ansage{
+  flex:1;margin:0;
+  font-weight:700;font-size:1.2rem;line-height:1.25;
+  text-shadow:0 2px 8px #07101f;
+  padding-top:8px;
+}
+#spiel .oben button{
+  pointer-events:auto;
+  width:auto;margin:0;
+  min-width:46px;min-height:44px;
+  padding:0 12px;
+  background:rgba(11,23,48,.85);
+  color:var(--text);
+  border:1px solid var(--linie);
+}
+#spiel button:focus-visible{outline:3px solid #fff}
+#resultat{
+  position:absolute;
+  left:50%;translate:-50% 0;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  width:min(92vw,400px);
+  background:var(--zettel);
+  border:2px solid var(--gelb);
+  border-radius:var(--r);
+  padding:14px 18px 16px;
+  text-align:center;
+  animation:rauf .45s ease both;
+}
+@keyframes rauf{from{transform:translateY(60px);opacity:0}}
+#resultat[hidden]{display:none}
+#prozent{font:700 3.6rem/1 "Courier New",monospace;color:var(--gelb)}
+#resultat p{margin-top:4px}
+#urteil{font-weight:700;font-size:1.1rem}
+.siite{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;margin:12px 0 8px;font-size:.88rem;text-align:left}
+.balke{position:relative;height:12px;border-radius:6px;overflow:hidden;background:linear-gradient(90deg,#eba995,#d08350 38%,#a9582a 55%,#8a3f18 66.6%,#3d1d10 85%,#15100f)}
+.balke i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1.5px #07101f}
+#rekord{color:var(--leise);font-size:.88rem}
+#resultat .nomol{margin-top:12px}
+
 @media (prefers-reduced-motion:reduce){
+  .zettel,.zettel *,.zettel.schwingt,h1 i,.xmas .lichtli,#resultat{animation:none!important}
   .zettel{transition:none}
   .sterne,.feuer{animation:none}
 }
@@ -404,108 +584,22 @@ dialog button{
   <div class="feuer"></div>
   <div class="tannen hinten"></div>
   <div class="tannen vorne"></div>
+  <div class="lichtli"></div>
 </div>
 
 <div class="wrap">
 
 <header>
-  <h1>The Real <span>Rovers</span></h1>
-  <div class="schnur" aria-hidden="true"></div>
+  <h1><button type="button" id="titel" aria-label="The Real Rovers – Wurst-Spiel starten">The Real <span>Rovers</span></button></h1>
+  <p class="hunger">Hunger? Tipp uf e Titel.</p>
+  <div class="kette" id="kette" role="group" aria-label="Lichterkette">
+    <svg viewBox="0 0 350 74" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q88 22 175 12T350 4" fill="none" stroke="#3d5c46" stroke-width="3"/></svg>
+  </div>
 </header>
 
 <main>
 
-<ul id="liste" aria-label="Termine">
-
-  <li data-date="2026-12-22">
-    <button class="zettel" type="button" data-index="0">
-      <div class="emoji">🎄</div>
-      <div class="info">
-        <div class="titel">Wiehnachtsmärt</div>
-        <div class="meta">Dienstag, 22.12.2026</div>
-      </div>
-      <div class="datum mono"><b>22</b><small>Dez</small></div>
-    </button>
-  </li>
-
-  <li data-date="2026-12-31">
-    <button class="zettel" type="button" data-index="1">
-      <div class="emoji">🎆</div>
-      <div class="info">
-        <div class="titel">Silvester</div>
-        <div class="meta">Donnerstag, 31.12.2026</div>
-      </div>
-      <div class="datum mono"><b>31</b><small>Dez</small></div>
-    </button>
-  </li>
-
-  <li data-date="2027-01-23">
-    <button class="zettel" type="button" data-index="2">
-      <div class="emoji">🔥</div>
-      <div class="info">
-        <div class="titel">Grille im Wald</div>
-        <div class="meta">Samstag, 23.01.2027 · 17:00 – offen · Froloo</div>
-      </div>
-      <div class="datum mono"><b>23</b><small>Jan</small></div>
-    </button>
-  </li>
-
-  <li data-date="2027-02-06">
-    <button class="zettel" type="button" data-index="3">
-      <div class="emoji">🎭</div>
-      <div class="info">
-        <div class="titel">Oberwiler Fasnacht</div>
-        <div class="meta">Samstag, 06.02.2027</div>
-      </div>
-      <div class="datum mono"><b>06</b><small>Feb</small></div>
-    </button>
-  </li>
-
-  <li data-date="2027-02-20">
-    <button class="zettel" type="button" data-index="4">
-      <div class="emoji">🔐</div>
-      <div class="info">
-        <div class="titel">Escape Room</div>
-        <div class="meta">Samstag, 20.02.2027</div>
-      </div>
-      <div class="datum mono"><b>20</b><small>Feb</small></div>
-    </button>
-  </li>
-
-  <li data-date="2027-04-23">
-    <button class="zettel" type="button" data-index="5">
-      <div class="emoji">🥾</div>
-      <div class="info">
-        <div class="titel">Wandere</div>
-        <div class="meta">23.–25.04.2027</div>
-      </div>
-      <div class="datum mono"><b>23</b><small>Apr</small></div>
-    </button>
-  </li>
-
-  <li data-date="2027-09-03">
-    <button class="zettel" type="button" data-index="6">
-      <div class="emoji">🍻</div>
-      <div class="info">
-        <div class="titel">PFF</div>
-        <div class="meta">03.–05.09.2027</div>
-      </div>
-      <div class="datum mono"><b>03</b><small>Sep</small></div>
-    </button>
-  </li>
-
-  <li data-date="2027-10-29">
-    <button class="zettel" type="button" data-index="7">
-      <div class="emoji">🎤</div>
-      <div class="info">
-        <div class="titel">Gospelchor Peach in Allschwil</div>
-        <div class="meta">Freitag, 29.10. oder Sonntag, 31.10.2027</div>
-      </div>
-      <div class="datum mono"><b>29</b><small>Okt</small></div>
-    </button>
-  </li>
-
-</ul>
+<ul id="liste" aria-label="Termine"></ul>
 
 <div class="zwischen">— die sieben Rover —</div>
 
@@ -517,6 +611,11 @@ dialog button{
   <span>Joy</span>
   <span>Nicola</span>
   <span>Zark</span>
+</div>
+
+<div class="los">
+  <button type="button" id="losBtn">Wär muess hälfe?</button>
+  <p id="losText" aria-live="polite"></p>
 </div>
 
 </main>
@@ -531,6 +630,28 @@ dialog button{
   <dl id="dInfo"></dl>
   <p id="dText"></p>
   <button type="button" id="zu">Passt, zuemache</button>
+</dialog>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="gruss" id="gruss" role="status"></div>
+
+<dialog id="spiel" aria-label="Wurst brötle">
+  <canvas id="feuerplatz" tabindex="0" role="button" aria-label="Wurst drehen oder vom Feuer nehmen"></canvas>
+  <div class="oben">
+    <p id="ansage" aria-live="polite"></p>
+    <button type="button" id="ton" aria-pressed="false">Ton aa</button>
+    <button type="button" id="spielZu" aria-label="Spiel schliessen">✕</button>
+  </div>
+  <div id="resultat" hidden>
+    <div id="prozent"></div>
+    <p id="urteil"></p>
+    <div class="siite">
+      <span>Siite 1</span><span class="balke"><i id="b1"></i></span><b id="p1"></b>
+      <span>Siite 2</span><span class="balke"><i id="b2"></i></span><b id="p2"></b>
+    </div>
+    <p id="rekord"></p>
+    <button type="button" class="nomol" id="nomol">Nomol eini</button>
+  </div>
 </dialog>
 
 <script>
@@ -624,6 +745,11 @@ function endDate(e){
   return d;
 }
 
+/* Datum als TT.MM.JJJJ */
+function kurz(d){
+  return [d.getDate(),d.getMonth()+1].map(n=>String(n).padStart(2,"0")).join(".")+"."+d.getFullYear();
+}
+
 /* Korrekte Wochentagsberechnung */
 function dateText(e){
   const s=parseDate(e.datum);
@@ -635,7 +761,7 @@ function dateText(e){
     const startWT=WT[(s.getDay()+6)%7];
     const endWT=WT[(a.getDay()+6)%7];
 
-    return `${startWT}, 29.10.2027 oder ${endWT}, 31.10.2027`;
+    return `${startWT}, ${kurz(s)} oder ${endWT}, ${kurz(a)}`;
   }
 
   const startWT=WT[(s.getDay()+6)%7];
@@ -654,6 +780,27 @@ function dateText(e){
 
   return `${startWT}, ${startDatum}.${startMonat}.${s.getFullYear()}`;
 }
+
+/* Die Liste entsteht aus TERMINE: Termine nur noch dort ändern */
+const MONATE=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+
+document.getElementById("liste").innerHTML=TERMINE.map((e,i)=>{
+  const s=parseDate(e.datum);
+  const wann=e.bis
+    ? `${String(s.getDate()).padStart(2,"0")}.–${kurz(parseDate(e.bis))}`
+    : dateText(e);
+  const meta=[wann,e.zeitText||e.zeit,e.ort].filter(Boolean).join(" · ");
+
+  return `<li>
+    <button class="zettel" type="button" data-index="${i}">
+      <span class="kopf">
+        <span class="emoji">${e.emoji}</span>
+        <span class="info"><span class="titel">${e.titel}</span><span class="meta">${meta}</span></span>
+        <span class="datum mono"><b>${String(s.getDate()).padStart(2,"0")}</b><small>${MONATE[s.getMonth()]}</small></span>
+      </span>
+    </button>
+  </li>`;
+}).join("");
 
 let nextEvent=null;
 
@@ -690,19 +837,19 @@ function updatePage(){
       button.prepend(stamp);
 
       if(!button.querySelector(".countdown")){
-        const cd=document.createElement("div");
+        const cd=document.createElement("span");
         cd.className="countdown";
 
         cd.innerHTML=`
-          <div><b data-cd="d">–</b><small>Tage</small></div>
-          <div><b data-cd="h">–</b><small>Std</small></div>
-          <div><b data-cd="m">–</b><small>Min</small></div>
-          <div><b data-cd="s">–</b><small>Sek</small></div>
+          <span><b data-cd="d">–</b><small>Tage</small></span>
+          <span><b data-cd="h">–</b><small>Std</small></span>
+          <span><b data-cd="m">–</b><small>Min</small></span>
+          <span><b data-cd="s">–</b><small>Sek</small></span>
         `;
 
         button.appendChild(cd);
 
-        const sp=document.createElement("div");
+        const sp=document.createElement("span");
         sp.className="spruch";
         sp.dataset.spruch="1";
         button.appendChild(sp);
@@ -769,6 +916,10 @@ document.getElementById("liste").addEventListener("click",function(ev){
 
   if(!e) return;
 
+  b.classList.remove("schwingt");
+  void b.offsetWidth;
+  b.classList.add("schwingt");
+
   document.getElementById("dEmoji").textContent=e.emoji;
   document.getElementById("dTitel").textContent=e.titel;
 
@@ -816,6 +967,588 @@ setInterval(tick,1000);
 
 /* Termine stündlich neu prüfen */
 setInterval(updatePage,60*60*1000);
+
+const $=id=>document.getElementById(id);
+const RUHIG=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const zufall=(a,b)=>a+Math.random()*(b-a);
+
+/* Titel in Buchstaben zerlegen, damit sie hüpfen können */
+{
+  let n=0;
+  const teile=k=>{
+    if(k.nodeType===3){
+      const f=document.createDocumentFragment();
+      for(const c of k.data){
+        if(c===" "){f.append(" ");continue}
+        const i=document.createElement("i");
+        i.textContent=c;
+        i.style.setProperty("--n",n++);
+        f.append(i);
+      }
+      k.replaceWith(f);
+    }else [...k.childNodes].forEach(teile);
+  };
+  teile($("titel"));
+}
+
+/* ---------- Effekte: Funken, Schnee, Schlitten ---------- */
+const FX={teile:[],schnee:[],schlitten:null,an:false};
+{
+  const c=$("fx"),g=c.getContext("2d");
+  let W,H,last=0;
+
+  const masse=()=>{
+    const d=Math.min(devicePixelRatio||1,2);
+    W=innerWidth;H=innerHeight;
+    c.width=W*d;c.height=H*d;
+    g.setTransform(d,0,0,d,0,0);
+  };
+  addEventListener("resize",masse);
+  masse();
+
+  /* Rentier, schaut nach rechts, ca. 60 px gross */
+  function rentier(x,y,t,nase){
+    g.save();g.translate(x,y);
+    g.strokeStyle=g.fillStyle="#c9a06a";g.lineCap="round";
+    g.beginPath();g.ellipse(0,0,17,8,-.08,0,7);g.fill();
+    g.lineWidth=3.2;
+    const s=Math.sin(t*9)*6;
+    for(const [a,b] of [[-12,-s],[-9,s],[10,s],[13,-s]]){
+      g.beginPath();g.moveTo(a,4);g.lineTo(a+b*.6,13);g.lineTo(a+b,21);g.stroke();
+    }
+    g.lineWidth=7;g.beginPath();g.moveTo(13,-3);g.lineTo(21,-15);g.stroke();
+    g.beginPath();g.ellipse(26,-18,8,4.6,.25,0,7);g.fill();
+    g.lineWidth=2;g.strokeStyle="#f3efe2";
+    g.beginPath();
+    g.moveTo(21,-21);g.quadraticCurveTo(13,-29,17,-38);
+    g.moveTo(16,-29);g.lineTo(9,-33);
+    g.moveTo(23,-22);g.quadraticCurveTo(22,-31,28,-37);
+    g.moveTo(23,-30);g.lineTo(30,-30);
+    g.stroke();
+    g.fillStyle=nase?"#ff3b2f":"#2a1a10";
+    if(nase){g.shadowColor="#ff3b2f";g.shadowBlur=14}
+    g.beginPath();g.arc(33.5,-16.5,nase?3.6:2,0,7);g.fill();
+    g.restore();
+  }
+
+  function schlitten(o){
+    const {x,y,t}=o;
+    g.save();
+    const gr=Math.min(1,W/520);
+    g.translate(x,y+Math.sin(t*2.2)*12);g.scale(gr,gr);g.rotate(-.07);
+    g.strokeStyle="#c9b77c";g.lineWidth=1.6;
+    g.beginPath();g.moveTo(34,-6);g.lineTo(212,-8);g.stroke();
+    rentier(120,0,t,false);rentier(195,-2,t+.3,true);
+    /* Kufen */
+    g.strokeStyle="#f2c230";g.lineWidth=4;g.lineCap="round";
+    g.beginPath();g.moveTo(-42,24);g.lineTo(34,24);g.quadraticCurveTo(50,23,47,10);
+    g.moveTo(-24,12);g.lineTo(-24,24);g.moveTo(18,12);g.lineTo(18,24);g.stroke();
+    /* Sack und Samichlaus */
+    g.fillStyle="#8a6a3a";g.beginPath();g.ellipse(-24,-14,19,21,-.2,0,7);g.fill();
+    g.fillStyle="#d5362b";g.beginPath();g.ellipse(9,-12,14,18,0,0,7);g.fill();
+    g.fillStyle="#f0c19b";g.beginPath();g.arc(12,-33,8.5,0,7);g.fill();
+    g.fillStyle="#fff";g.beginPath();g.ellipse(14,-26,9,9,0,0,Math.PI);g.fill();
+    g.fillStyle="#d5362b";g.beginPath();g.moveTo(3,-37);g.quadraticCurveTo(6,-56,-9,-50);g.quadraticCurveTo(2,-50,21,-37);g.fill();
+    g.fillStyle="#fff";g.fillRect(2,-40,20,5);g.beginPath();g.arc(-9,-49,4,0,7);g.fill();
+    g.strokeStyle="#d5362b";g.lineWidth=7;g.beginPath();g.moveTo(14,-16);g.lineTo(29,-9);g.stroke();
+    /* Schlitte */
+    g.fillStyle="#b3261e";g.beginPath();
+    g.moveTo(-48,-18);g.quadraticCurveTo(-40,-2,-12,-2);g.lineTo(20,-2);g.quadraticCurveTo(34,-4,36,-18);
+    g.quadraticCurveTo(48,14,22,14);g.lineTo(-30,14);g.quadraticCurveTo(-50,12,-48,-18);g.fill();
+    g.restore();
+  }
+
+  function bild(ts){
+    const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;
+    g.clearRect(0,0,W,H);
+    for(const f of FX.schnee){
+      f.y+=f.v*dt;f.x+=Math.sin(ts/900+f.p)*14*dt;
+      if(f.y>H+5&&FX.schneit){f.y=-5;f.x=Math.random()*W}
+      g.globalAlpha=f.a;g.fillStyle="#fff";
+      g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();
+    }
+    g.globalAlpha=1;
+    if(!FX.schneit) FX.schnee=FX.schnee.filter(f=>f.y<H+5);
+    const o=FX.schlitten;
+    if(o){
+      o.x+=W*dt/5.5+30*dt;o.t+=dt;
+      schlitten(o);
+      if(o.t>o.naechst&&o.x<W){
+        o.naechst=o.t+.5;
+        FX.teile.push({art:"päckli",x:o.x-20,y:o.y+20,vx:zufall(-30,50),vy:0,l:4,m:4,r:zufall(7,11),w:zufall(0,6),
+          f:["#d5362b","#4a86d6","#3f8f57","#f2c230"][Math.random()*4|0]});
+      }
+      if(o.x>W+80) FX.schlitten=null;
+    }
+    FX.teile=FX.teile.filter(p=>(p.l-=dt)>0&&p.y<H+40);
+    for(const p of FX.teile){
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      if(p.art==="päckli"){
+        p.vy+=170*dt;p.w+=dt*2;
+        g.save();g.translate(p.x,p.y);g.rotate(p.w);
+        g.fillStyle=p.f;g.fillRect(-p.r,-p.r,p.r*2,p.r*2);
+        g.fillStyle="#fff";g.fillRect(-2,-p.r,4,p.r*2);g.fillRect(-p.r,-2,p.r*2,4);
+        g.restore();
+      }else{
+        p.vx+=zufall(-160,160)*dt;p.vy-=30*dt;
+        g.globalAlpha=p.l/p.m;g.fillStyle=p.f;
+        g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();g.globalAlpha=1;
+      }
+    }
+    if(FX.teile.length||FX.schnee.length||FX.schlitten) requestAnimationFrame(bild);
+    else{FX.an=false;g.clearRect(0,0,W,H)}
+  }
+  FX.los=()=>{if(!FX.an){FX.an=true;last=performance.now();requestAnimationFrame(bild)}};
+  FX.funken=(x,y,n=16,farben=["#f2c230","#e8702a","#ffe9a8"])=>{
+    if(RUHIG) return;
+    for(let i=0;i<n;i++){
+      const l=zufall(.6,1.5);
+      FX.teile.push({x,y,vx:zufall(-70,70),vy:zufall(-190,-40),l,m:l,r:zufall(1.2,3),f:farben[i%farben.length]});
+    }
+    FX.los();
+  };
+}
+
+/* Jedes Antippen lässt Funken stieben */
+addEventListener("pointerdown",e=>{
+  if(!e.target.closest("dialog,.lampe")) FX.funken(e.clientX,e.clientY,12);
+});
+
+/* ---------- Lichterkette und Wiehnachts-Überraschig ---------- */
+{
+  const farben=["#f2c230","#ff6b52","#4a86d6","#5fbf7a","#f2c230","#ff6b52","#4a86d6"];
+  let grussZeit;
+
+  const gruss=t=>{
+    $("gruss").textContent=t;
+    $("gruss").classList.add("da");
+    clearTimeout(grussZeit);
+    grussZeit=setTimeout(()=>$("gruss").classList.remove("da"),5500);
+  };
+
+  function weihnacht(an){
+    document.body.classList.toggle("xmas",an);
+    FX.schneit=an;
+    if(!an){$("gruss").classList.remove("da");return}
+    gruss("Frohi Wiehnachte, Rovers!");
+    if(RUHIG) return;
+    FX.schnee=Array.from({length:90},()=>({x:Math.random()*innerWidth,y:-Math.random()*innerHeight,
+      r:zufall(1,3.2),v:zufall(35,95),p:zufall(0,6),a:zufall(.5,1)}));
+    FX.schlitten={x:-240,y:Math.min(innerHeight*.34,300),t:0,naechst:1.2};
+    FX.los();
+  }
+
+  farben.forEach((f,i)=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="lampe";
+    b.style.setProperty("--f",f);
+    b.style.top=[4,9,10,7,4,3,0][i]+"px";
+    b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-label",`Lämpli ${i+1}`);
+    b.onclick=()=>{
+      const war=document.body.classList.contains("xmas");
+      const an=b.getAttribute("aria-pressed")!=="true";
+      b.setAttribute("aria-pressed",an);
+      if(an){
+        const q=b.getBoundingClientRect();
+        FX.funken(q.left+23,q.top+30,8,[f,"#fff"]);
+      }
+      const alle=[...document.querySelectorAll(".lampe")].every(l=>l.getAttribute("aria-pressed")==="true");
+      if(alle!==war) weihnacht(alle);
+    };
+    $("kette").append(b);
+  });
+}
+
+/* ---------- Ämtli-Los ---------- */
+{
+  const ämtli=["holt s Holz","bringt d Cervelat","macht dr Glüehwii","muess abwäsche","zahlt die erschti Rundi","zündet s Füür aa","darf hocke bliibe"];
+  const namen=[...document.querySelectorAll(".rover span")];
+  let letztes=-1;
+
+  $("losBtn").onclick=()=>{
+    const knopf=$("losBtn");
+    const ziel=Math.random()*namen.length|0;
+    let a;
+    do a=Math.random()*ämtli.length|0; while(a===letztes);
+    letztes=a;
+    knopf.disabled=true;
+    $("losText").textContent="";
+    let k=0;
+    const ende=RUHIG?0:namen.length*2+ziel;
+    const schritt=()=>{
+      const i=RUHIG?ziel:k%namen.length;
+      namen.forEach((n,j)=>n.classList.toggle("dra",j===i));
+      if(k++<ende) return setTimeout(schritt,50+(k/ende)**3*260);
+      $("losText").textContent=`${namen[ziel].textContent} ${ämtli[a]}!`;
+      const q=namen[ziel].getBoundingClientRect();
+      FX.funken(q.left+q.width/2,q.top+q.height/2,22);
+      knopf.disabled=false;
+    };
+    schritt();
+  };
+}
+
+/* ---------- Minispiel: Wurst brötle ---------- */
+{
+  const dlg=$("spiel"),cv=$("feuerplatz"),g=cv.getContext("2d");
+  const wc=document.createElement("canvas"),w=wc.getContext("2d"); /* Wurst separat, für Licht */
+  let W,H,D,L,T,sx,sy,raf=0,last=0,zeit=0;
+  let phase="bereit",brun,winkel,rein,tempo,seit,funken,rauch,sperre=0;
+  /* brun[0] = Siite 1 (zuerst unten), brun[1] = Siite 2. 100 = perfekt. */
+
+  const flecken=Array.from({length:34},()=>({x:zufall(-.4,.4),y:zufall(.08,.48),r:zufall(.03,.09),s:Math.random()<.5?1:-1}));
+  const sterne=Array.from({length:60},()=>({x:Math.random(),y:Math.random()*.36,r:zufall(.5,1.5)}));
+
+  const STUFEN=[[0,[235,169,149]],[45,[216,141,92]],[80,[178,94,44]],[100,[138,63,24]],[130,[66,31,17]],[160,[24,18,17]]];
+  function farbe(b,hell=0){
+    let i=0;
+    while(i<STUFEN.length-2&&b>STUFEN[i+1][0]) i++;
+    const [a,fa]=STUFEN[i],[z,fz]=STUFEN[i+1],t=Math.max(0,Math.min(1,(b-a)/(z-a)));
+    return `rgb(${fa.map((v,k)=>Math.round(v+(fz[k]-v)*t+hell)).join()})`;
+  }
+
+  function masse(){
+    D=Math.min(devicePixelRatio||1,2);
+    W=dlg.clientWidth;H=dlg.clientHeight;
+    cv.width=W*D;cv.height=H*D;
+    L=Math.min(W*.66,H*.46,340);T=L*.25;
+    sx=W/2;sy=H*.40;
+    wc.width=wc.height=Math.ceil(L*1.5*D);
+  }
+
+  function neu(){
+    phase="bereit";brun=[0,0];winkel=0;rein=0;seit=0;funken=[];rauch=[];
+    tempo=zufall(11.5,16); /* Prozent pro Sekunde, jedes Mal anders */
+    $("resultat").hidden=true;
+    $("ansage").textContent="Tippe, denn chunnt d Wurscht übers Füür.";
+    cv.focus({preventScroll:true});
+  }
+
+  const hitze=()=>1+.28*Math.sin(zeit*1.3)+.2*Math.sin(zeit*2.9+1);
+
+  function tipp(){
+    if(zeit<sperre) return;
+    sperre=zeit+.35;
+    if(phase==="bereit"){
+      phase="siite1";seit=0;
+      $("ansage").textContent="Wart, bis sie unde schön brun isch. Denn tippe zum Dreihe!";
+    }else if(phase==="siite1"){
+      phase="drehe";seit=0;
+      $("ansage").textContent="Und dreiht!";
+    }else if(phase==="siite2") fertig();
+  }
+
+  function fertig(){
+    phase="fertig";seit=0;
+    $("ansage").textContent="";
+    const punkt=b=>b<=97?b:b<=103?100:Math.max(0,100-(b-103)*1.5);
+    const [a,b]=brun,score=Math.round((punkt(a)+punkt(b))/2);
+    let rekord=0;
+    try{rekord=+localStorage.getItem("rovers-wurst")||0}catch{}
+    const neuR=score>rekord;
+    if(neuR) try{localStorage.setItem("rovers-wurst",score)}catch{}
+    const heiss=Math.max(a,b),kalt=Math.min(a,b);
+    $("urteil").textContent=
+      score>=98?"Perfekt! Grillmeister vom Wald.":
+      score>=90?"Fascht perfekt. En Guete!":
+      heiss>=145?"Das isch Chole, kei Cervelat.":
+      heiss>115&&kalt<70?"Eini Siite schwarz, die ander roh. Respekt.":
+      heiss>115?"Bitz schwarz, aber mit Sänf goht s.":
+      kalt<35?"Die läbt jo no!":
+      score>=70?"Nid schlächt, het no Luft.":"No chli blass um d Nase.";
+    $("prozent").textContent=score+" %";
+    $("p1").textContent=Math.round(a)+" %";$("p2").textContent=Math.round(b)+" %";
+    $("b1").style.left=Math.min(98,a/1.5)+"%";$("b2").style.left=Math.min(98,b/1.5)+"%";
+    $("rekord").textContent=neuR&&rekord?`Neue Rekord! Vorhär: ${rekord} %`:`Di Rekord: ${Math.max(score,rekord)} %`;
+    setTimeout(()=>{if(phase==="fertig"&&dlg.open){$("resultat").hidden=false;$("nomol").focus({preventScroll:true})}},900);
+  }
+
+  /* Eine Flammenzunge */
+  function zunge(x,y,b,h,s){
+    g.beginPath();g.moveTo(x-b/2,y);
+    g.bezierCurveTo(x-b*.75,y-h*.42,x+s*.2-b*.12,y-h*.55,x+s,y-h);
+    g.bezierCurveTo(x+s*.4+b*.3,y-h*.6,x+b*.75,y-h*.36,x+b/2,y);
+    g.fill();
+  }
+
+  function flammen(y,gross,vorne){
+    const k=hitze();
+    for(const [f,br,ho,n] of vorne?[["#ff9a2e",.5,.34,4],["#ffe08a",.34,.2,3]]:[["#d8431f",1,1,6],["#f27a24",.8,.8,5],["#ffb52e",.58,.58,4],["#fff0b0",.34,.34,3]]){
+      g.fillStyle=f;
+      for(let i=0;i<n;i++){
+        const u=n>1?i/(n-1)*2-1:0;
+        const p=zeit*(4.2+i*.6)+i*2.1+br*7;
+        const h=gross*ho*(1-.42*u*u)*(.82+.16*Math.sin(p)+.09*Math.sin(p*2.3))*(.72+.28*k);
+        zunge(sx+u*L*.4*br,y,L*.34*br+8,h,Math.sin(p*.7+i)*L*.07);
+      }
+    }
+  }
+
+  const rund=(x,y,rx,ry,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()};
+
+  function wald(){
+    const hor=H*.5;
+    let v=g.createLinearGradient(0,0,0,H*.6);
+    v.addColorStop(0,"#07101f");v.addColorStop(.6,"#10244a");v.addColorStop(1,"#274470");
+    g.fillStyle=v;g.fillRect(0,0,W,H);
+    g.fillStyle="#fff";
+    for(const s of sterne){g.globalAlpha=.5+.4*Math.sin(zeit*1.5+s.x*40);g.beginPath();g.arc(s.x*W,s.y*H,s.r,0,7);g.fill()}
+    g.globalAlpha=1;
+    rund(W*.86,H*.155,20,20,"#f6edc8");
+    for(const [f,n,ho,o] of [["#0c1d3a",9,.2,.3],["#081428",7,.26,0]]){
+      g.fillStyle=f;
+      for(let i=-1;i<=n;i++){
+        const x=(i+.5+o)*W/n,h=H*ho*(.8+.3*Math.abs(Math.sin(i*2.7+n))),b=h*.28;
+        g.beginPath();g.moveTo(x,hor-h);
+        for(const [q,m] of [[.36,.5],[.64,.74],[1,1]]){g.lineTo(x+b*m,hor-h*(1-q));if(q<1)g.lineTo(x+b*m*.55,hor-h*(1-q))}
+        for(const [q,m] of [[1,1],[.64,.74],[.36,.5]]){if(q<1)g.lineTo(x-b*m*.55,hor-h*(1-q));g.lineTo(x-b*m,hor-h*(1-q))}
+        g.fill();
+      }
+    }
+    /* Bode mit Füürschii */
+    g.fillStyle="#0a1222";g.fillRect(0,hor-2,W,H);
+    v=g.createRadialGradient(sx,H*.66,10,sx,H*.66,Math.max(W,H)*.62);
+    const k=.5+.12*hitze();
+    v.addColorStop(0,`rgba(242,122,36,${k})`);v.addColorStop(.45,`rgba(190,74,24,${k*.4})`);v.addColorStop(1,"rgba(190,74,24,0)");
+    g.fillStyle=v;g.fillRect(0,0,W,H);
+    /* Die andere sechs Rover */
+    const mütze=["#f2c230","#4a86d6","#d5362b","#5fa06c","#c9b77c","#8d6fc0"];
+    const gr=Math.min(W/410,H/700,1.3);
+    for(let i=0;i<6;i++){
+      const u=(i-2.5)/2.5,x=sx+u*W*.42,y=hor+gr*(34-26*(1-u*u)),wipp=Math.sin(zeit*1.6+i*1.9)*1.4;
+      g.save();g.translate(x,y);g.scale(gr,gr);
+      g.fillStyle="#3a2417";g.beginPath();g.roundRect(-31,22,62,15,7);g.fill();
+      g.fillStyle="#1a2640";g.beginPath();g.moveTo(-23,30);g.quadraticCurveTo(-23,-9,0,-10+wipp);g.quadraticCurveTo(23,-9,23,30);g.fill();
+      g.strokeStyle="#c8682f";g.lineWidth=2;g.beginPath();
+      if(u<0){g.moveTo(23,30);g.quadraticCurveTo(23,-9,2,-10+wipp)}else{g.moveTo(-23,30);g.quadraticCurveTo(-23,-9,-2,-10+wipp)}g.stroke();
+      g.fillStyle="#d99a6c";g.beginPath();g.arc(0,-20+wipp,11,0,7);g.fill();
+      g.fillStyle="#241611";g.beginPath();g.arc(-4,-19+wipp,1.4,0,7);g.arc(4,-19+wipp,1.4,0,7);g.fill();
+      g.strokeStyle="#241611";g.lineWidth=1.3;g.beginPath();g.arc(0,-17+wipp,4,.4,2.7);g.stroke();
+      g.fillStyle=mütze[i];g.beginPath();g.arc(0,-23+wipp,11.6,Math.PI,0);g.fill();
+      g.beginPath();g.arc(0,-35+wipp,3.4,0,7);g.fill();
+      g.fillStyle="#fff3";g.fillRect(-11.6,-25+wipp,23.2,3.4);
+      g.restore();
+    }
+  }
+
+  function holz(y,drüber){
+    const r=L*.5;
+    if(!drüber){
+      for(let i=0;i<7;i++){const a=Math.PI+i/6*Math.PI;rund(sx+Math.cos(a)*r*1.12,y+Math.sin(a)*r*.3,r*.17,r*.12,i%2?"#4a4552":"#5b5663")}
+      return;
+    }
+    g.lineCap="round";
+    for(const [a,b,c,d] of [[-.72,.1,.6,-.12],[.72,.12,-.6,-.1],[-.5,.2,.55,.2]]){
+      g.strokeStyle="#2a1710";g.lineWidth=r*.2;g.beginPath();g.moveTo(sx+a*r,y+b*r);g.lineTo(sx+c*r,y+d*r);g.stroke();
+      g.strokeStyle="#e8602a";g.lineWidth=r*.035;g.setLineDash([r*.1,r*.13]);g.beginPath();g.moveTo(sx+a*r*.8,y+b*r*.8);g.lineTo(sx+c*r,y+d*r);g.stroke();g.setLineDash([]);
+      rund(sx+a*r,y+b*r,r*.1,r*.1,"#b98a56");rund(sx+a*r,y+b*r,r*.05,r*.05,"#8c6136");
+    }
+  }
+
+  function steine(y){
+    const r=L*.5;
+    for(let i=0;i<8;i++){
+      const a=i/7*Math.PI,x=sx+Math.cos(a)*r*1.18,q=y+r*.12+Math.sin(a)*r*.36;
+      rund(x,q,r*.2,r*.145,i%2?"#57515f":"#6b6471");
+      rund(x-Math.cos(a)*r*.04,q-r*.06,r*.13,r*.05,"#c87443");
+    }
+  }
+
+  function malWurst(dreh){
+    const s=wc.width;
+    w.setTransform(1,0,0,1,0,0);w.globalCompositeOperation="source-over";
+    w.clearRect(0,0,s,s);
+    w.setTransform(D,0,0,D,s/2,s/2);
+    w.rotate(dreh);
+    const kx=L*.27;
+    /* iigschnitteni Ändi, wo sich bim Brötle ufrolle */
+    for(const dx of [-1,1]) for(const dy of [-1,1]){
+      const b=brun[dy>0?0:1],auf=Math.min(1,b/105)*.72,len=L*.25;
+      w.save();
+      w.translate(dx*kx,dy*T*.25);w.scale(dx,dy);w.rotate(auf);
+      w.fillStyle=farbe(b);
+      w.beginPath();w.moveTo(-T*.2,-T*.25);w.lineTo(len*.8,-T*.25);
+      w.bezierCurveTo(len*1.06,-T*.24,len*1.02,-T*.02,len*.84,T*.08);
+      w.bezierCurveTo(len*.6,T*.24,len*.3,T*.26,-T*.2,T*.25);w.fill();
+      w.fillStyle=farbe(b*.45,12);
+      w.beginPath();w.moveTo(-T*.1,-T*.25);w.lineTo(len*.8,-T*.25);w.quadraticCurveTo(len*.96,-T*.24,len*.94,-T*.14);w.quadraticCurveTo(len*.5,-T*.1,-T*.1,-T*.16);w.fill();
+      w.restore();
+    }
+    /* Körper */
+    const v=w.createLinearGradient(0,-T/2,0,T/2);
+    v.addColorStop(0,farbe(brun[1]*1.04));v.addColorStop(.36,farbe(brun[1]*.94));
+    v.addColorStop(.64,farbe(brun[0]*.94));v.addColorStop(1,farbe(brun[0]*1.04));
+    w.fillStyle=v;
+    w.beginPath();w.moveTo(-kx-T*.12,-T*.48);w.quadraticCurveTo(0,-T*.56,kx+T*.12,-T*.48);
+    w.quadraticCurveTo(kx+T*.2,0,kx+T*.12,T*.48);w.quadraticCurveTo(0,T*.56,-kx-T*.12,T*.48);
+    w.quadraticCurveTo(-kx-T*.2,0,-kx-T*.12,-T*.48);w.fill();
+    /* Röstflecke */
+    for(const f of flecken){
+      const b=brun[f.s>0?0:1];
+      w.globalAlpha=Math.max(0,Math.min(.6,(b-50)/90));
+      w.fillStyle=farbe(b+38);
+      w.beginPath();w.ellipse(f.x*L*.72,f.s*f.y*T,f.r*T*2.2,f.r*T,0,0,7);w.fill();
+    }
+    w.globalAlpha=1;
+    /* Liecht: unde Füür, obe Mond */
+    w.setTransform(D,0,0,D,s/2,s/2);
+    w.globalCompositeOperation="source-atop";
+    const r=T*.5+Math.abs(Math.sin(dreh))*L*.45;
+    const l=w.createLinearGradient(0,-r,0,r);
+    l.addColorStop(0,"rgba(12,20,50,.34)");l.addColorStop(.28,"rgba(255,255,255,.16)");l.addColorStop(.42,"rgba(0,0,0,0)");
+    l.addColorStop(.74,"rgba(60,10,0,.14)");l.addColorStop(1,`rgba(255,150,50,${.3+.12*hitze()})`);
+    w.fillStyle=l;w.fillRect(-L,-L,2*L,2*L);
+  }
+
+  /* Faustlig um de Stecke */
+  function hand(x,y,a,ax,ay,f){
+    const q=Math.min(W,H)*.1;
+    g.lineCap="butt";
+    g.strokeStyle="#1d3358";g.lineWidth=q*1.5;g.beginPath();g.moveTo(ax,ay);g.lineTo(x,y);g.stroke();
+    const wi=Math.atan2(y-ay,x-ax);
+    g.save();g.translate(x,y);g.rotate(wi);
+    g.fillStyle="#f3efe2";g.beginPath();g.roundRect(-q*1.35,-q*.82,q*.55,q*1.64,q*.2);g.fill();
+    g.restore();
+    g.save();g.translate(x,y);g.rotate(a);
+    g.fillStyle=f;
+    g.beginPath();g.ellipse(0,0,q*.82,q*.98,0,0,7);g.fill();
+    g.strokeStyle="rgba(0,0,0,.2)";g.lineWidth=2;
+    for(const u of [-.3,.08,.44]){g.beginPath();g.moveTo(-q*.5,u*q);g.quadraticCurveTo(0,u*q+q*.1,q*.5,u*q);g.stroke()}
+    g.fillStyle=f;g.beginPath();g.ellipse(-q*.5,-q*.62,q*.27,q*.56,.5,0,7);g.fill();
+    g.strokeStyle="rgba(0,0,0,.22)";g.stroke();
+    g.strokeStyle="rgba(255,190,110,.55)";g.lineWidth=3;g.beginPath();g.arc(0,0,q*.86,-2.1,-.9);g.stroke();
+    g.restore();
+  }
+
+  function schritt(dt){
+    zeit+=dt;seit+=dt;
+    const aktiv=phase==="siite1"?0:phase==="siite2"?1:-1;
+    if(phase!=="bereit") rein=Math.min(1,rein+dt*1.7);
+    if(aktiv>=0&&rein===1){
+      brun[aktiv]+=tempo*hitze()*dt;
+      const b=brun[aktiv];
+      if(b>=160){
+        /* Ganz verbrennt: vo sälber wiiter */
+        brun[aktiv]=160;
+        if(aktiv===0){sperre=0;tipp();$("ansage").textContent="Oha, die isch schwarz. Dreihe!"}else fertig();
+      }
+      if(Math.random()<dt*(b>104?26:b>50?7:1.5))
+        rauch.push({x:sx+zufall(-.35,.35)*L,y:sy-T*.3,r:zufall(5,10),l:1,d:b>104});
+      if(b>55&&Math.random()<dt*3.5) funken.push({x:sx+zufall(-.35,.35)*L,y:sy+T*.5,vx:0,vy:20,l:.75,tropf:1});
+    }
+    if(phase==="drehe"){
+      const t=Math.min(1,seit/.55);
+      winkel=Math.PI*(t<.5?4*t**3:1-(-2*t+2)**3/2);
+      if(t===1){
+        phase="siite2";seit=0;
+        $("ansage").textContent="Jetz die anderi Siite. Tippe, wenn sie perfekt isch!";
+      }
+    }
+    if(Math.random()<dt*14) funken.push({x:sx+zufall(-.3,.3)*L,y:H*.64,vx:zufall(-18,18),vy:zufall(-190,-90),l:zufall(.8,1.8)});
+    for(const f of funken){f.l-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.tropf)f.vy+=420*dt;else f.vx+=zufall(-120,120)*dt}
+    funken=funken.filter(f=>f.l>0);
+    for(const r of rauch){r.l-=dt*.55;r.y-=62*dt;r.x+=Math.sin(zeit*2+r.r)*12*dt;r.r+=15*dt}
+    rauch=rauch.filter(r=>r.l>0);
+    ton();
+  }
+
+  function male(){
+    g.setTransform(D,0,0,D,0,0);
+    wald();
+    const fy=H*.665;
+    holz(fy,false);
+    flammen(fy,fy-sy+T*.35,false);
+    holz(fy,true);
+    flammen(fy+L*.05,L*.5,true);
+    steine(fy);
+    for(const f of funken){
+      g.globalAlpha=Math.min(1,f.l);
+      rund(f.x,f.y,f.tropf?2.2:1.9,f.tropf?4:1.9,f.tropf?"#ffe0a0":"#ffb84a");
+    }
+    g.globalAlpha=1;
+
+    /* Wurst, Stecke und Händ */
+    const e=1-(1-rein)**3;
+    let ox=(1-e)*W*.1+Math.sin(zeit*1.1)*3,oy=(1-e)*H*.17+Math.sin(zeit*1.7)*3,gross=1+(1-e)*.12;
+    if(phase==="fertig"){const t=1-(1-Math.min(1,seit/.7))**3;oy-=t*H*.11;gross+=t*.16}
+    const x=sx+ox,y=sy+oy,hx=W*.66+ox*.5,hy=H*1.04+oy*.6;
+    const dx=hx-x,dy=hy-y,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len,a=Math.atan2(dy,dx)-Math.PI/2;
+    const ruck=phase==="drehe"?Math.sin(Math.min(1,seit/.55)*Math.PI):0;
+
+    /* Spitz hinde */
+    const st=T*.1,en=T*.27;
+    g.fillStyle="#7a5531";g.beginPath();
+    g.moveTo(x-dx/len*T*.95,y-dy/len*T*.95);g.lineTo(x+nx*st,y+ny*st);g.lineTo(x-nx*st,y-ny*st);g.fill();
+    malWurst(winkel);
+    const m=L*1.5*gross;
+    g.drawImage(wc,x-m/2,y-m/2,m,m);
+    if(Math.max(...brun)>138&&(phase==="siite1"||phase==="siite2")){
+      g.fillStyle="#ff8a2a";
+      for(let i=0;i<6;i++) zunge(x+(i-2.5)*L*.13,y-T*.15,L*.1,T*(.7+.3*Math.sin(zeit*9+i*2)),Math.sin(zeit*6+i)*6);
+    }
+    /* Stecke vorne */
+    rund(x,y,st*1.7,st*1.5,"rgba(30,10,4,.6)");
+    const v=g.createLinearGradient(x-nx*en,y-ny*en,x+nx*en,y+ny*en);
+    v.addColorStop(0,"#c08b55");v.addColorStop(.5,"#8f6238");v.addColorStop(1,"#50331c");
+    g.fillStyle=v;g.beginPath();g.moveTo(x+nx*st,y+ny*st);g.lineTo(hx+nx*en,hy+ny*en);g.lineTo(hx-nx*en,hy-ny*en);g.lineTo(x-nx*st,y-ny*st);g.fill();
+    g.strokeStyle="rgba(50,28,12,.55)";g.lineWidth=2;
+    for(const q of [.2,.37,.52]){const b=st+(en-st)*q,px=x+dx*q,py=y+dy*q;g.beginPath();g.moveTo(px-nx*b*.7,py-ny*b*.7);g.lineTo(px+nx*b*.2+3,py+ny*b*.2+4);g.stroke()}
+    hand(x+dx*.64,y+dy*.64,a-ruck*.7,W*.06,H*1.12,"#b3261e");
+    hand(x+dx*.9,y+dy*.9,a+ruck*.7,W*1.04,H*1.16,"#b3261e");
+
+    for(const r of rauch){g.globalAlpha=Math.max(0,r.l)*(r.d?.42:.17);rund(r.x+ox,r.y+oy,r.r,r.r,r.d?"#3a3d46":"#e8edf5")}
+    g.globalAlpha=1;
+  }
+
+  function lauf(ts){
+    if(!dlg.open) return;
+    const dt=Math.min(.05,(ts-last)/1000);last=ts;
+    schritt(dt);male();
+    raf=requestAnimationFrame(lauf);
+  }
+
+  /* Ton: Füür-Chnischtere und Brutzle, zerscht uus */
+  let ac,brutzel,tonAn=false;
+  function ton(){
+    if(!ac) return;
+    const b=phase==="siite1"?brun[0]:phase==="siite2"?brun[1]:0;
+    brutzel.gain.setTargetAtTime(tonAn&&dlg.open?.012+Math.min(1,b/110)*.09:0,ac.currentTime,.12);
+  }
+  $("ton").onclick=()=>{
+    tonAn=!tonAn;
+    $("ton").textContent=tonAn?"Ton uus":"Ton aa";
+    $("ton").setAttribute("aria-pressed",tonAn);
+    try{
+      if(!ac){
+        ac=new (window.AudioContext||window.webkitAudioContext)();
+        const n=ac.sampleRate*2,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+        for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(Math.random()<.004?3:.45);
+        const q=ac.createBufferSource(),f=ac.createBiquadFilter();
+        q.buffer=buf;q.loop=true;
+        f.type="highpass";f.frequency.value=2600;
+        brutzel=ac.createGain();brutzel.gain.value=0;
+        q.connect(f).connect(brutzel).connect(ac.destination);q.start();
+      }
+      ac.resume();ton();
+    }catch{}
+  };
+
+  $("titel").onclick=()=>{
+    dlg.showModal();masse();neu();
+    cancelAnimationFrame(raf);
+    last=performance.now();raf=requestAnimationFrame(lauf);
+  };
+  $("nomol").onclick=()=>{neu();sperre=0;tipp()};
+  $("spielZu").onclick=()=>dlg.close();
+  dlg.addEventListener("close",()=>{cancelAnimationFrame(raf);ton();$("titel").focus({preventScroll:true})});
+  cv.addEventListener("pointerdown",e=>{e.preventDefault();tipp()});
+  cv.addEventListener("keydown",e=>{
+    if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();tipp()}
+  });
+  addEventListener("resize",()=>{if(dlg.open) masse()});
+}
 
 </script>
 
