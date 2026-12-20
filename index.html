@@ -640,7 +640,7 @@ dialog button{
   <canvas id="feuerplatz" tabindex="0" role="button" aria-label="Wurst drehen oder vom Feuer nehmen"></canvas>
   <div class="oben">
     <p id="ansage" aria-live="polite"></p>
-    <button type="button" id="ton" aria-pressed="false">Ton aa</button>
+    <button type="button" id="ton" aria-pressed="false" aria-label="Ton">🔇</button>
     <button type="button" id="spielZu" aria-label="Spiel schliessen">✕</button>
   </div>
   <div id="resultat" hidden>
@@ -1230,13 +1230,14 @@ addEventListener("pointerdown",e=>{
   const hitze=()=>1+.28*Math.sin(zeit*1.3)+.2*Math.sin(zeit*2.9+1);
 
   function tipp(){
+    tonWecken();
     if(zeit<sperre) return;
     sperre=zeit+.35;
     if(phase==="bereit"){
       phase="siite1";seit=0;
       $("ansage").textContent="Wart, bis sie unde schön brun isch. Denn tippe zum Dreihe!";
     }else if(phase==="siite1"){
-      phase="drehe";seit=0;
+      phase="drehe";seit=0;klang(.45,5200,1.1);
       $("ansage").textContent="Und dreiht!";
     }else if(phase==="siite2") fertig();
   }
@@ -1510,40 +1511,81 @@ addEventListener("pointerdown",e=>{
     raf=requestAnimationFrame(lauf);
   }
 
-  /* Ton: Füür-Chnischtere und Brutzle, zerscht uus */
-  let ac,brutzel,tonAn=false;
+  /* Ton: Füür, Chnischtere und Brutzle, zerscht uus */
+  let ac,aus,feuerTon,brutzel,laut={f:0,b:0},tonAn=false;
+
+  function rauschen(dauer,fn){
+    const n=ac.sampleRate*dauer|0,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<n;i++) d[i]=fn(i/n);
+    return buf;
+  }
+
+  function tonBauen(){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    aus=ac.createGain();aus.gain.value=1;aus.connect(ac.destination);
+    const spur=(typ,freq)=>{
+      const q=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
+      q.buffer=rauschen(3,()=>Math.random()*2-1);q.loop=true;
+      f.type=typ;f.frequency.value=freq;v.gain.value=0;
+      q.connect(f);f.connect(v);v.connect(aus);q.start();
+      return v;
+    };
+    feuerTon=spur("lowpass",520);
+    brutzel=spur("bandpass",4200);
+  }
+
+  /* Kurzes Geräusch: Knacken, Zischen */
+  function klang(dauer,freq,staerke){
+    if(!tonAn||!ac||ac.state!=="running") return;
+    const q=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
+    q.buffer=rauschen(dauer,t=>(Math.random()*2-1)*(1-t)**3);
+    f.type="bandpass";f.frequency.value=freq;f.Q.value=.8;v.gain.value=staerke;
+    q.connect(f);f.connect(v);v.connect(aus);q.start();
+  }
+
   function ton(){
     if(!ac) return;
-    const b=phase==="siite1"?brun[0]:phase==="siite2"?brun[1]:0;
-    brutzel.gain.setTargetAtTime(tonAn&&dlg.open?.012+Math.min(1,b/110)*.09:0,ac.currentTime,.12);
+    const an=tonAn&&dlg.open,b=phase==="siite1"?brun[0]:phase==="siite2"?brun[1]:0;
+    const brät=(phase==="siite1"||phase==="siite2")&&rein===1;
+    laut.f+=((an?.3*hitze():0)-laut.f)*.12;
+    laut.b+=((an&&brät?.06+Math.min(1,b/110)*.34:0)-laut.b)*.12;
+    feuerTon.gain.value=laut.f;
+    brutzel.gain.value=laut.b*(.75+Math.random()*.5);
+    if(an&&Math.random()<.11) klang(zufall(.015,.05),zufall(900,3200),zufall(.5,1.6));
+  }
+
+  /* iPhone: ohni das isch dr Ton bim Lutlos-Schalter stumm */
+  const sitzung=t=>{try{if(navigator.audioSession) navigator.audioSession.type=t}catch{}};
+
+  /* Muess us eme Tipp use cho, susch blockiert dr Browser */
+  function tonWecken(){
+    if(!tonAn) return;
+    try{
+      sitzung("playback");
+      if(!ac) tonBauen();
+      if(ac.state!=="running") ac.resume();
+    }catch{}
+  }
+  function tonStill(){
+    laut.f=laut.b=0;
+    if(ac){feuerTon.gain.value=brutzel.gain.value=0;ac.suspend()}
+    sitzung("auto");
   }
   $("ton").onclick=()=>{
     tonAn=!tonAn;
-    $("ton").textContent=tonAn?"Ton uus":"Ton aa";
+    $("ton").textContent=tonAn?"🔊":"🔇";
     $("ton").setAttribute("aria-pressed",tonAn);
-    try{
-      if(!ac){
-        ac=new (window.AudioContext||window.webkitAudioContext)();
-        const n=ac.sampleRate*2,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
-        for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(Math.random()<.004?3:.45);
-        const q=ac.createBufferSource(),f=ac.createBiquadFilter();
-        q.buffer=buf;q.loop=true;
-        f.type="highpass";f.frequency.value=2600;
-        brutzel=ac.createGain();brutzel.gain.value=0;
-        q.connect(f).connect(brutzel).connect(ac.destination);q.start();
-      }
-      ac.resume();ton();
-    }catch{}
+    if(tonAn) tonWecken();else tonStill();
   };
 
   $("titel").onclick=()=>{
-    dlg.showModal();masse();neu();
+    dlg.showModal();masse();neu();tonWecken();
     cancelAnimationFrame(raf);
     last=performance.now();raf=requestAnimationFrame(lauf);
   };
   $("nomol").onclick=()=>{neu();sperre=0;tipp()};
   $("spielZu").onclick=()=>dlg.close();
-  dlg.addEventListener("close",()=>{cancelAnimationFrame(raf);ton();$("titel").focus({preventScroll:true})});
+  dlg.addEventListener("close",()=>{cancelAnimationFrame(raf);tonStill();$("titel").focus({preventScroll:true})});
   cv.addEventListener("pointerdown",e=>{e.preventDefault();tipp()});
   cv.addEventListener("keydown",e=>{
     if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();tipp()}
