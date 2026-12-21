@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1730">
 <title>THE REAL ROVERS</title>
-<meta name="claude:search" content="Terminseite der Real Rovers mit Countdown, Nachthimmel und Lagerfeuer. Lichterkette zum Antippen, Zufallsrad für Ämtli und ein Minispiel, in dem man eine Cervelat am Stecken über dem Feuer brät und im richtigen Moment dreht.">
+<meta name="claude:search" content="Terminseite der Real Rovers mit Countdown, Nachthimmel und Lagerfeuer. Lichterkette zum Antippen, versteckte Überraschungen wie Feuerwerk und Zahlenschloss und ein Minispiel, in dem man eine Cervelat am Stecken über dem Feuer brät und im richtigen Moment dreht.">
 
 <style>
 :root{
@@ -404,23 +404,6 @@ li:nth-child(even) .zettel{transform:rotate(.5deg)}
 .rover span:nth-child(3n+1){border-color:var(--khaki)}
 .rover span:nth-child(3n+2){border-color:var(--blau)}
 
-/* Ämtli-Los */
-.rover span{transition:background .12s,color .12s,transform .12s}
-.rover span.dra{background:var(--gelb);border-color:var(--gelb);color:#10203c;transform:scale(1.1)}
-.los{text-align:center;margin-top:18px}
-.los button{
-  background:transparent;
-  color:var(--text);
-  font-weight:700;
-  border:2px solid var(--khaki);
-  border-radius:var(--r);
-  padding:11px 20px;
-  min-height:44px;
-  cursor:pointer;
-}
-.los button:hover,.los button:focus-visible{background:var(--khaki);color:#10203c;outline:none}
-.los p{min-height:1.5em;margin-top:10px;font-size:1.05rem;font-weight:700;color:var(--gelb)}
-
 footer{
   text-align:center;
   color:var(--leise);
@@ -569,7 +552,33 @@ dialog button{
 #rekord{color:var(--leise);font-size:.88rem}
 #resultat .nomol{margin-top:12px}
 
+/* Zahleschloss */
+.schloss{margin-top:16px;padding:14px;border:1.5px dashed var(--khaki);border-radius:var(--r);font-size:.92rem}
+.schloss ol{padding-left:1.4em;margin:6px 0 14px;display:grid;gap:3px}
+.raedli{display:flex;gap:8px;justify-content:center}
+dialog .raedli button{
+  margin:0;width:52px;height:66px;padding:0;
+  font:700 2rem "Courier New",monospace;color:var(--gelb);
+  background:linear-gradient(#050b17,#1b3159 35%,#1b3159 65%,#050b17);
+  border:1px solid var(--linie);
+}
+dialog .raedli button:focus-visible{outline:2px solid var(--gelb)}
+.schloss .hinwis{text-align:center;color:var(--leise);font-size:.8rem;margin-top:6px}
+dialog .schloss .uf{margin-top:12px;background:transparent;color:var(--text);border:2px solid var(--khaki)}
+.schloss .botschaft{margin-top:10px;font-weight:700;color:var(--gelb);text-align:center}
+.schloss.offe{border:2px solid var(--gelb)}
+.schloss.offe .raedli button{color:#10203c;background:var(--gelb)}
+.schloss.falsch .raedli{animation:nei .4s}
+@keyframes nei{25%{translate:-8px}75%{translate:8px}}
+
+/* Goldigi Wurscht */
+#resultat.gold{border-color:#ffd34d;box-shadow:0 0 30px rgba(255,211,77,.55)}
+#meister{font-weight:700;color:#ffd34d;margin-top:6px}
+#meister:empty,#meisterTitel:empty{display:none}
+#meisterTitel{color:#ffd34d}
+
 @media (prefers-reduced-motion:reduce){
+  .schloss.falsch .raedli,
   .zettel,.zettel *,.zettel.schwingt,h1 i,.xmas .lichtli,#resultat{animation:none!important}
   .zettel{transition:none}
   .sterne,.feuer{animation:none}
@@ -593,6 +602,7 @@ dialog button{
 <header>
   <h1><button type="button" id="titel" aria-label="The Real Rovers – Wurst-Spiel starten">The Real <span>Rovers</span></button></h1>
   <p class="hunger">Hunger? Tipp uf e Titel.</p>
+  <p class="hunger" id="meisterTitel"></p>
   <div class="kette" id="kette" role="group" aria-label="Lichterkette">
     <svg viewBox="0 0 350 74" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q88 22 175 12T350 4" fill="none" stroke="#3d5c46" stroke-width="3"/></svg>
   </div>
@@ -614,11 +624,6 @@ dialog button{
   <span>Zark</span>
 </div>
 
-<div class="los">
-  <button type="button" id="losBtn">Wär muess hälfe?</button>
-  <p id="losText" aria-live="polite"></p>
-</div>
-
 </main>
 
 <footer>Aaschlag · Änderige vorbehalte</footer>
@@ -630,6 +635,7 @@ dialog button{
   <h2 id="dTitel"></h2>
   <dl id="dInfo"></dl>
   <p id="dText"></p>
+  <div id="dExtra"></div>
   <button type="button" id="zu">Passt, zuemache</button>
 </dialog>
 
@@ -650,6 +656,7 @@ dialog button{
       <span>Siite 1</span><span class="balke"><i id="b1"></i></span><b id="p1"></b>
       <span>Siite 2</span><span class="balke"><i id="b2"></i></span><b id="p2"></b>
     </div>
+    <p id="meister"></p>
     <p id="rekord"></p>
     <button type="button" class="nomol" id="nomol">Nomol eini</button>
   </div>
@@ -657,7 +664,8 @@ dialog button{
 
 <script>
 
-/* Alle Termine in chronologischer Reihenfolge */
+/* Alle Termine in chronologischer Reihenfolge.
+   easteregg: "feuerwerk" (Emoji antippen) oder "schloss" (Rätsel im Popup) */
 const TERMINE = [
   {
     emoji:"🎄",
@@ -669,7 +677,8 @@ const TERMINE = [
     emoji:"🎆",
     titel:"Silvester",
     datum:"2026-12-31",
-    text:"Same procedure as every year 🥂"
+    text:"Same procedure as every year 🥂",
+    easteregg:"feuerwerk"
   },
   {
     emoji:"🔥",
@@ -690,7 +699,8 @@ const TERMINE = [
     emoji:"🔐",
     titel:"Escape Room",
     datum:"2027-02-20",
-    text:"Ich muss raauuus"
+    text:"Ich muss raauuus",
+    easteregg:"schloss"
   },
   {
     emoji:"🥾",
@@ -911,6 +921,14 @@ function tick(){
 document.getElementById("liste").addEventListener("click",function(ev){
   const b=ev.target.closest(".zettel");
 
+  /* Silvester: Emoji antippen = Feuerwerk statt Popup */
+  const em=ev.target.closest(".emoji");
+  if(b&&em&&TERMINE[Number(b.dataset.index)]?.easteregg==="feuerwerk"){
+    const q=em.getBoundingClientRect();
+    feuerwerk(5,q.left+q.width/2);
+    return;
+  }
+
   if(!b) return;
 
   const e=TERMINE[Number(b.dataset.index)];
@@ -942,6 +960,10 @@ document.getElementById("liste").addEventListener("click",function(ev){
 
   document.getElementById("dText").textContent=e.text||"";
 
+  const extra=document.getElementById("dExtra");
+  extra.replaceChildren();
+  if(e.easteregg==="schloss") schloss(extra,e);
+
   const dialog=document.getElementById("detail");
 
   if(typeof dialog.showModal==="function"){
@@ -972,6 +994,56 @@ setInterval(updatePage,60*60*1000);
 const $=id=>document.getElementById(id);
 const RUHIG=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const zufall=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- Seiten-Ton: Glöggli, Knall, Klick ---------- */
+const TON={
+  _ac:null,
+  ac(){
+    try{
+      /* ambient: blibt still, wenn s Handy uf lutlos isch, und stoppt kei Musig */
+      if(navigator.audioSession&&!document.getElementById("spiel").open) navigator.audioSession.type="ambient";
+      TON._ac=TON._ac||new (window.AudioContext||window.webkitAudioContext)();
+      if(TON._ac.state!=="running") TON._ac.resume();
+      return TON._ac;
+    }catch{return null}
+  },
+  glocke(freq,wann=0,staerke=.3,ziel){
+    const ac=TON.ac();if(!ac) return;
+    const t=ac.currentTime+wann;
+    for(const [mal,teil,dauer] of [[1,1,1.5],[2.76,.35,.7],[5.4,.16,.35]]){
+      const o=ac.createOscillator(),v=ac.createGain();
+      o.frequency.value=freq*mal;
+      v.gain.setValueAtTime(0,t);
+      v.gain.linearRampToValueAtTime(staerke*teil,t+.006);
+      v.gain.exponentialRampToValueAtTime(.0001,t+dauer);
+      o.connect(v);v.connect(ziel||ac.destination);
+      o.start(t);o.stop(t+dauer+.05);
+    }
+  },
+  rausch(wann,dauer,fn,typ,freq,staerke){
+    const ac=TON.ac();if(!ac) return;
+    const n=ac.sampleRate*dauer|0,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<n;i++) d[i]=fn(i/n);
+    const q=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
+    q.buffer=buf;f.type=typ;f.frequency.value=freq;v.gain.value=staerke;
+    q.connect(f);f.connect(v);v.connect(ac.destination);q.start(ac.currentTime+wann);
+  },
+  /* Knall mit Chnischtere hindedra */
+  knall(wann=0,staerke=1){
+    TON.rausch(wann,1.6,x=>(Math.random()*2-1)*(Math.exp(-x*16)+(Math.random()<.003?.9*(1-x):0)),"lowpass",1600,.9*staerke);
+  },
+  pfiff(wann,dauer){
+    const ac=TON.ac();if(!ac) return;
+    const t=ac.currentTime+wann,o=ac.createOscillator(),v=ac.createGain();
+    o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(2600,t+dauer);
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.035,t+.1);v.gain.linearRampToValueAtTime(0,t+dauer);
+    o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+dauer);
+  },
+  klick(staerke=1,wann=0){
+    TON.rausch(wann,.04,x=>(Math.random()*2-1)*(1-x)**4,"bandpass",2400,staerke);
+  }
+};
+
 
 /* Titel in Buchstaben zerlegen, damit sie hüpfen können */
 {
@@ -1084,7 +1156,25 @@ const FX={teile:[],schnee:[],schlitten:null,an:false};
     FX.teile=FX.teile.filter(p=>(p.l-=dt)>0&&p.y<H+40);
     for(const p of FX.teile){
       p.x+=p.vx*dt;p.y+=p.vy*dt;
-      if(p.art==="päckli"){
+      if(p.art==="rakete"){
+        p.vy+=p.vy<0?260*dt:0;
+        g.fillStyle=p.f;g.globalAlpha=.5;
+        g.fillRect(p.x-1,p.y,2,26);g.globalAlpha=1;
+        g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();
+        if(p.y<=p.ziel||p.vy>-60){
+          p.l=0;
+          const [a,b]=FARBE_FW[Math.random()*FARBE_FW.length|0],n=46,k=zufall(110,190);
+          for(let i=0;i<n;i++){
+            const w=i/n*Math.PI*2+zufall(-.05,.05),v=k*zufall(.55,1),l=zufall(1.1,1.9);
+            FX.teile.push({art:"stern",x:p.x,y:p.y,vx:Math.cos(w)*v,vy:Math.sin(w)*v,l,m:l,r:zufall(1.4,2.6),f:i%3?a:b});
+          }
+          TON.knall(0,zufall(.7,1));
+        }
+      }else if(p.art==="stern"){
+        p.vx*=1-1.6*dt;p.vy=p.vy*(1-1.6*dt)+70*dt;
+        g.globalAlpha=Math.min(1,p.l/p.m*1.6)*(p.l<.4&&Math.random()<.3?.3:1);
+        g.fillStyle=p.f;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();g.globalAlpha=1;
+      }else if(p.art==="päckli"){
         p.vy+=170*dt;p.w+=dt*2;
         g.save();g.translate(p.x,p.y);g.rotate(p.w);
         g.fillStyle=p.f;g.fillRect(-p.r,-p.r,p.r*2,p.r*2);
@@ -1122,33 +1212,15 @@ addEventListener("pointerdown",e=>{
 
   /* Glöggli: jedes Lämpli het sy eigene Ton */
   const toene=[523.25,587.33,659.25,783.99,880,1046.5,1318.5];
-  let ac,melodie;
-
-  function glocke(freq,wann,staerke,ziel){
-    const t=ac.currentTime+wann;
-    for(const [mal,teil,dauer] of [[1,1,1.5],[2.76,.35,.7],[5.4,.16,.35]]){
-      const o=ac.createOscillator(),v=ac.createGain();
-      o.frequency.value=freq*mal;
-      v.gain.setValueAtTime(0,t);
-      v.gain.linearRampToValueAtTime(staerke*teil,t+.006);
-      v.gain.exponentialRampToValueAtTime(.0001,t+dauer);
-      o.connect(v);v.connect(ziel||ac.destination);
-      o.start(t);o.stop(t+dauer+.05);
-    }
-  }
+  let melodie;
 
   function klingeln(i,an){
-    try{
-      /* ambient: blibt still, wenn s Handy uf lutlos isch, und stoppt kei Musig */
-      if(navigator.audioSession) navigator.audioSession.type="ambient";
-      if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
-      if(ac.state!=="running") ac.resume();
-      glocke(an?toene[i]:toene[i]/2,0,an?.3:.14);
-    }catch{}
+    TON.glocke(an?toene[i]:toene[i]/2,0,an?.3:.14);
   }
 
   /* Jingle Bells (1857), wenn alli Lämpli brenne */
   function jingle(an){
+    const ac=TON.ac();
     if(!ac) return;
     try{
       if(melodie){melodie.gain.value=0;melodie=null}
@@ -1157,13 +1229,13 @@ addEventListener("pointerdown",e=>{
       const E=1318.5,G=1568,C=1046.5,D=1174.7;
       let t=.7;
       for(const [f,l] of [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,3]]){
-        glocke(f,t,.24,melodie);
+        TON.glocke(f,t,.24,melodie);
         t+=l*.27;
       }
     }catch{}
   }
 
-  const gruss=t=>{
+  const gruss=FX.gruss=t=>{
     $("gruss").textContent=t;
     $("gruss").classList.add("da");
     clearTimeout(grussZeit);
@@ -1207,32 +1279,100 @@ addEventListener("pointerdown",e=>{
   });
 }
 
-/* ---------- Ämtli-Los ---------- */
-{
-  const ämtli=["holt s Holz","bringt d Cervelat","macht dr Glüehwii","muess abwäsche","zahlt die erschti Rundi","zündet s Füür aa","darf hocke bliibe"];
-  const namen=[...document.querySelectorAll(".rover span")];
-  let letztes=-1;
+/* Grillmeister-Titel unter dem Titel (nur auf diesem Gerät) */
+function meisterZeige(){
+  let d=null;
+  try{d=localStorage.getItem("rovers-grillmeister")}catch{}
+  $("meisterTitel").textContent=d?`🏆 Du bisch Grillmeister (sit ${d})`:"";
+}
+meisterZeige();
 
-  $("losBtn").onclick=()=>{
-    const knopf=$("losBtn");
-    const ziel=Math.random()*namen.length|0;
-    let a;
-    do a=Math.random()*ämtli.length|0; while(a===letztes);
-    letztes=a;
-    knopf.disabled=true;
-    $("losText").textContent="";
-    let k=0;
-    const ende=RUHIG?0:namen.length*2+ziel;
-    const schritt=()=>{
-      const i=RUHIG?ziel:k%namen.length;
-      namen.forEach((n,j)=>n.classList.toggle("dra",j===i));
-      if(k++<ende) return setTimeout(schritt,50+(k/ende)**3*260);
-      $("losText").textContent=`${namen[ziel].textContent} ${ämtli[a]}!`;
-      const q=namen[ziel].getBoundingClientRect();
-      FX.funken(q.left+q.width/2,q.top+q.height/2,22);
-      knopf.disabled=false;
-    };
-    schritt();
+/* ---------- Easter Egg Silvester: Füürwärk ---------- */
+const FARBE_FW=[["#ffd34d","#fff3b0"],["#ff5a4f","#ffb0a8"],["#5aa8ff","#cfe6ff"],["#6fe08a","#d6ffe0"],["#d77bff","#f3d6ff"]];
+
+function rakete(x,wann=0){
+  setTimeout(()=>{
+    TON.pfiff(0,.9);
+    if(RUHIG){TON.knall(.9,.8);return}
+    const H=innerHeight;
+    FX.teile.push({art:"rakete",x,y:H+8,vx:zufall(-25,25),vy:-zufall(.95,1.25)*H,ziel:zufall(.12,.42)*H,l:4,m:4,r:2.4,f:"#ffe9a8"});
+    FX.los();
+  },wann);
+}
+
+function feuerwerk(n=5,vonX){
+  for(let i=0;i<n;i++)
+    rakete(i===0&&vonX!=null?vonX:zufall(.12,.88)*innerWidth,i*zufall(280,520));
+}
+
+/* Am 1. Januar um Mitternacht startet das Feuerwerk von selbst */
+{
+  let gstartet=false;
+  setInterval(()=>{
+    const n=new Date();
+    if(gstartet||n.getMonth()!==0||n.getDate()!==1||n.getHours()!==0||n.getMinutes()>=15) return;
+    gstartet=true;
+    updatePage();
+    FX.gruss?.("Es guets Neus, Rovers! 🥂");
+    let runde=0;
+    const show=setInterval(()=>{feuerwerk(3);if(++runde>=25) clearInterval(show)},2400);
+    feuerwerk(4);
+  },1000);
+}
+
+/* ---------- Easter Egg Escape Room: Zahleschloss ---------- */
+function schloss(box,e){
+  const code=[
+    document.querySelectorAll(".rover span").length%10,
+    (parseDate(e.datum).getMonth()+1)%10,
+    TERMINE.length%10,
+    7
+  ];
+  let gknackt=false;
+  try{gknackt=localStorage.getItem("rovers-escape")===code.join("")}catch{}
+  const stand=gknackt?[...code]:[0,0,0,0];
+
+  box.innerHTML=`<div class="schloss${gknackt?" offe":""}">
+    <p><b>🔒 Zahleschloss</b> Die vier Ziffere sind:</p>
+    <ol>
+      <li>Wie vill Rover git s?</li>
+      <li>In welem Monet isch dr Escape Room?</li>
+      <li>Wie vill Termine stöhn uf dr Siite?</li>
+      <li>Wie vill Lämpli het d Lichterchetti?</li>
+    </ol>
+    <div class="raedli">${stand.map((z,i)=>`<button type="button" data-i="${i}" aria-label="Ziffer ${i+1}: ${z}">${z}</button>`).join("")}</div>
+    <p class="hinwis">Tipp uf e Ziffer zum Dreihe.</p>
+    <button type="button" class="uf">Ufschliesse</button>
+    <p class="botschaft" aria-live="polite"></p>
+  </div>`;
+
+  const s=box.firstElementChild,msg=s.querySelector(".botschaft");
+  const GEHEIM="Gschafft! 🔓 Ihr sind frei. Wär das als Erschts im Rover-Chat schriibt, isch dr Escape-Room-König.";
+  if(gknackt) msg.textContent=GEHEIM;
+
+  s.querySelectorAll(".raedli button").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;
+    stand[i]=(stand[i]+1)%10;
+    b.textContent=stand[i];
+    b.setAttribute("aria-label",`Ziffer ${i+1}: ${stand[i]}`);
+    TON.klick(.4);
+    s.classList.remove("falsch");
+  });
+
+  s.querySelector(".uf").onclick=()=>{
+    if(stand.join("")===code.join("")){
+      s.classList.add("offe");
+      msg.textContent=GEHEIM;
+      try{localStorage.setItem("rovers-escape",code.join(""))}catch{}
+      TON.klick(1);TON.klick(1,.12);
+      [1046.5,1318.5,1568,2093].forEach((f,i)=>TON.glocke(f,.25+i*.12,.22));
+    }else{
+      s.classList.remove("falsch");
+      void s.offsetWidth;
+      s.classList.add("falsch");
+      msg.textContent="Klick … nüt. Nomol probiere!";
+      TON.klick(.9);TON.klick(.6,.09);
+    }
   };
 }
 
@@ -1241,7 +1381,7 @@ addEventListener("pointerdown",e=>{
   const dlg=$("spiel"),cv=$("feuerplatz"),g=cv.getContext("2d");
   const wc=document.createElement("canvas"),w=wc.getContext("2d"); /* Wurst separat, für Licht */
   let W,H,D,L,T,sx,sy,raf=0,last=0,zeit=0;
-  let phase="bereit",brun,winkel,rein,tempo,seit,funken,rauch,sperre=0;
+  let phase="bereit",brun,winkel,rein,tempo,seit,funken,rauch,sperre=0,gold=false;
   /* brun[0] = Siite 1 (zuerst unten), brun[1] = Siite 2. 100 = perfekt. */
 
   const flecken=Array.from({length:34},()=>({x:zufall(-.4,.4),y:zufall(.08,.48),r:zufall(.03,.09),s:Math.random()<.5?1:-1}));
@@ -1265,7 +1405,7 @@ addEventListener("pointerdown",e=>{
   }
 
   function neu(){
-    phase="bereit";brun=[0,0];winkel=0;rein=0;seit=0;funken=[];rauch=[];
+    phase="bereit";gold=false;$("resultat").classList.remove("gold");$("meister").textContent="";brun=[0,0];winkel=0;rein=0;seit=0;funken=[];rauch=[];
     tempo=zufall(11.5,16); /* Prozent pro Sekunde, jedes Mal anders */
     $("resultat").hidden=true;
     $("ansage").textContent="Tippe, denn chunnt d Wurscht übers Füür.";
@@ -1297,8 +1437,17 @@ addEventListener("pointerdown",e=>{
     const neuR=score>rekord;
     if(neuR) try{localStorage.setItem("rovers-wurst",score)}catch{}
     const heiss=Math.max(a,b),kalt=Math.min(a,b);
+    gold=score>=98;
+    if(gold){
+      const heute=kurz(new Date());
+      try{localStorage.setItem("rovers-grillmeister",heute)}catch{}
+      $("meister").textContent=`🏆 Grillmeister vom ${heute}`;
+      $("resultat").classList.add("gold");
+      meisterZeige();
+      if(tonAn) [1046.5,1318.5,1568,2093,2637].forEach((f,i)=>TON.glocke(f,.3+i*.11,.2));
+    }
     $("urteil").textContent=
-      score>=98?"Perfekt! Grillmeister vom Wald.":
+      score>=98?"Goldigi Cervelat! Perfekter gohts nid.":
       score>=90?"Fascht perfekt. En Guete!":
       heiss>=145?"Das isch Chole, kei Cervelat.":
       heiss>115&&kalt<70?"Eini Siite schwarz, die ander roh. Respekt.":
@@ -1447,6 +1596,13 @@ addEventListener("pointerdown",e=>{
     l.addColorStop(0,"rgba(12,20,50,.34)");l.addColorStop(.28,"rgba(255,255,255,.16)");l.addColorStop(.42,"rgba(0,0,0,0)");
     l.addColorStop(.74,"rgba(60,10,0,.14)");l.addColorStop(1,`rgba(255,150,50,${.3+.12*hitze()})`);
     w.fillStyle=l;w.fillRect(-L,-L,2*L,2*L);
+    if(gold){
+      /* Goldglanz, der über die Wurst wandert */
+      const p=Math.max(0,Math.min(1,(seit*.7)%1.6-.3));
+      const v=w.createLinearGradient(-L*.6,-T,L*.6,T);
+      v.addColorStop(0,"rgba(180,125,15,.82)");v.addColorStop(p,"rgba(255,246,190,.95)");v.addColorStop(1,"rgba(200,145,25,.82)");
+      w.fillStyle=v;w.fillRect(-L,-L,2*L,2*L);
+    }
   }
 
   /* Faustlig um de Stecke */
@@ -1493,6 +1649,7 @@ addEventListener("pointerdown",e=>{
         $("ansage").textContent="Jetz die anderi Siite. Tippe, wenn sie perfekt isch!";
       }
     }
+    if(gold&&Math.random()<dt*9){const l=zufall(.5,1);funken.push({glanz:1,x:0,y:0,vx:0,vy:0,dx:zufall(-.5,.5)*L,dy:zufall(-.7,.7)*T,l,m:l})}
     if(Math.random()<dt*14) funken.push({x:sx+zufall(-.3,.3)*L,y:H*.64,vx:zufall(-18,18),vy:zufall(-190,-90),l:zufall(.8,1.8)});
     for(const f of funken){f.l-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.tropf)f.vy+=420*dt;else f.vx+=zufall(-120,120)*dt}
     funken=funken.filter(f=>f.l>0);
@@ -1511,6 +1668,7 @@ addEventListener("pointerdown",e=>{
     flammen(fy+L*.05,L*.5,true);
     steine(fy);
     for(const f of funken){
+      if(f.glanz) continue;
       g.globalAlpha=Math.min(1,f.l);
       rund(f.x,f.y,f.tropf?2.2:1.9,f.tropf?4:1.9,f.tropf?"#ffe0a0":"#ffb84a");
     }
@@ -1545,6 +1703,14 @@ addEventListener("pointerdown",e=>{
     hand(x+dx*.64,y+dy*.64,a-ruck*.7,W*.06,H*1.12,"#b3261e");
     hand(x+dx*.9,y+dy*.9,a+ruck*.7,W*1.04,H*1.16,"#b3261e");
 
+    /* Glitzer um die goldige Wurst */
+    for(const f of funken){
+      if(!f.glanz) continue;
+      const k=Math.sin(f.l/f.m*Math.PI)*L*.035,px=x+f.dx*gross,py=y+f.dy*gross;
+      g.fillStyle="#fff6c8";g.beginPath();
+      g.moveTo(px,py-k*2);g.lineTo(px+k*.4,py-k*.4);g.lineTo(px+k*2,py);g.lineTo(px+k*.4,py+k*.4);
+      g.lineTo(px,py+k*2);g.lineTo(px-k*.4,py+k*.4);g.lineTo(px-k*2,py);g.lineTo(px-k*.4,py-k*.4);g.fill();
+    }
     for(const r of rauch){g.globalAlpha=Math.max(0,r.l)*(r.d?.42:.17);rund(r.x+ox,r.y+oy,r.r,r.r,r.d?"#3a3d46":"#e8edf5")}
     g.globalAlpha=1;
   }
